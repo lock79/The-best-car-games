@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Best Car Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#0b1424;
+  color:white;
+  text-align:center;
+}
+header {
+  background:#111;
+  padding:15px;
+}
+button {
+  margin:6px;
+  padding:10px 16px;
+  font-size:16px;
+  background:#00b3ff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+button:hover { background:#0099dd; }
+canvas {
+  background:#000;
+  display:block;
+  margin:15px auto;
+  border:4px solid #00b3ff;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚗 The Best Car Games</h1>
+  <p>Offline • School Safe • Arrow Keys to Drive</p>
+  <button onclick="loadWrongWay()">Wrong Way</button>
+  <button onclick="loadEscape()">Escape Road City</button>
+  <button onclick="loadStunt()">Crazy Stunt Cars</button>
+</header>
+
+<canvas id="game" width="640" height="360"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let mode="", score=0;
+let car, obstacles, police, ramp, vy;
+
+/* ---------- COMMON CONTROLS ---------- */
+document.addEventListener("keydown", e => {
+  if (e.key==="ArrowLeft") car.x -= 15;
+  if (e.key==="ArrowRight") car.x += 15;
+  if (e.key==="ArrowUp") car.y -= 15;
+  if (e.key==="ArrowDown") car.y += 15;
+});
+
+/* ---------- WRONG WAY ---------- */
+function loadWrongWay(){
+  mode="wrong";
+  score=0;
+  car={x:300,y:280};
+  obstacles=[];
+  loopWrong();
+}
+function loopWrong(){
+  if(mode!=="wrong")return;
+  updateWrong(); drawWrong();
+  requestAnimationFrame(loopWrong);
+}
+function updateWrong(){
+  if(Math.random()<0.03)
+    obstacles.push({x:Math.random()*600,y:-40});
+  obstacles.forEach(o=>o.y+=6);
+  obstacles=obstacles.filter(o=>o.y<400);
+  obstacles.forEach(o=>{
+    if(Math.abs(car.x-o.x)<30 && Math.abs(car.y-o.y)<30){
+      alert("Wrong Way Crash! Score: "+score);
+      mode="";
+    }
+  });
+  score++;
+}
+function drawWrong(){
+  ctx.clearRect(0,0,640,360);
+  ctx.fillStyle="white";
+  ctx.fillText("Score: "+score,10,20);
+  ctx.fillStyle="cyan";
+  ctx.fillRect(car.x,car.y,30,50);
+  ctx.fillStyle="red";
+  obstacles.forEach(o=>ctx.fillRect(o.x,o.y,30,50));
+}
+
+/* ---------- ESCAPE ROAD CITY ---------- */
+function loadEscape(){
+  mode="escape";
+  score=0;
+  car={x:300,y:180};
+  police={x:100,y:50};
+  loopEscape();
+}
+function loopEscape(){
+  if(mode!=="escape")return;
+  police.x+=(car.x-police.x)*0.02;
+  police.y+=(car.y-police.y)*0.02;
+  if(Math.abs(car.x-police.x)<25 && Math.abs(car.y-police.y)<25){
+    alert("Busted! Time survived: "+score);
+    mode="";
+  }
+  score++;
+  drawEscape();
+  requestAnimationFrame(loopEscape);
+}
+function drawEscape(){
+  ctx.clearRect(0,0,640,360);
+  ctx.fillStyle="white";
+  ctx.fillText("Time: "+score,10,20);
+  ctx.fillStyle="cyan";
+  ctx.fillRect(car.x,car.y,30,50);
+  ctx.fillStyle="red";
+  ctx.fillRect(police.x,police.y,30,50);
+}
+
+/* ---------- CRAZY STUNT CARS ---------- */
+function loadStunt(){
+  mode="stunt";
+  car={x:50,y:250};
+  ramp={x:250};
+  vy=0;
+  loopStunt();
+}
+function loopStunt(){
+  if(mode!=="stunt")return;
+  vy+=0.8;
+  car.y+=vy;
+  if(car.y>250){car.y=250;vy=0;}
+  if(car.x>ramp.x && car.x<ramp.x+60) vy=-12;
+  if(car.x>640){
+    alert("Nice Jump!");
+    mode="";
+  }
+  drawStunt();
+  requestAnimationFrame(loopStunt);
+}
+function drawStunt(){
+  ctx.clearRect(0,0,640,360);
+  ctx.fillStyle="cyan";
+  ctx.fillRect(car.x,car.y,30,50);
+  car.x+=5;
+  ctx.fillStyle="orange";
+  ctx.fillRect(ramp.x,300,60,20);
+}
+</script>
+
+</body>
+</html>
